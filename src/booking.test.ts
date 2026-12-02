@@ -1,3 +1,4 @@
+
 import { describe, it, expect } from "vitest";
 import {
   checkAvailability,
@@ -19,7 +20,6 @@ describe("BUG-A: Booking overlap tests", () => {
       { start: 660, end: 720 },
       { start: 600, end: 660 }
     );
-
     expect(result).toBe(false);
   });
 
@@ -28,7 +28,6 @@ describe("BUG-A: Booking overlap tests", () => {
       { start: 630, end: 690 },
       { start: 600, end: 660 }
     );
-
     expect(result).toBe(true);
   });
 
@@ -37,7 +36,6 @@ describe("BUG-A: Booking overlap tests", () => {
       { start: 720, end: 780 },
       { start: 600, end: 660 }
     );
-
     expect(result).toBe(false);
   });
 });
@@ -46,24 +44,16 @@ describe("BUG-B: Booking data must not change", () => {
   it("does not modify bookings for touching endpoints", () => {
     const before = structuredClone(EXISTING_BOOKINGS);
     const candidate = { start: 660, end: 720 };
-
-    const clash = findBookingConflict(
-      candidate,
-      EXISTING_BOOKINGS
-    );
+    const clash = findBookingConflict(candidate, EXISTING_BOOKINGS);
 
     expect(clash).toBeUndefined();
     expect(EXISTING_BOOKINGS).toEqual(before);
   });
 
-  it("does not modify bookings for real overlaps", () => {
+  it("does not modify bookings for overlapping endpoints", () => {
     const before = structuredClone(EXISTING_BOOKINGS);
     const candidate = { start: 630, end: 690 };
-
-    const clash = findBookingConflict(
-      candidate,
-      EXISTING_BOOKINGS
-    );
+    const clash = findBookingConflict(candidate, EXISTING_BOOKINGS);
 
     expect(clash).toEqual(EXISTING_BOOKINGS[0]);
     expect(EXISTING_BOOKINGS).toEqual(before);
@@ -102,11 +92,24 @@ describe("checkAvailability", () => {
     expect(checkAvailability({ startMin: 720, endMin: 841 }, baseContext).status).toBe("unavailable");
   });
 
+  it("rejects 121 minutes with the new validation message (Issue #2)", () => {
+    const verdict = checkAvailability(
+      { startMin: 720, endMin: 841 },
+      baseContext
+    );
+
+    expect(verdict.status).toBe("unavailable");
+    expect(verdict.reason).toBe(
+      "Invalid booking duration: 121 minutes requested. The maximum allowed duration is 120 minutes."
+    );
+  });
+
   it("makes every request unavailable when the room is blocked (AC3)", () => {
     const verdict = checkAvailability(
       { startMin: 720, endMin: 780 },
       { ...baseContext, blocked: true }
     );
+
     expect(verdict.status).toBe("unavailable");
     expect(verdict.slot).toEqual({ start: 720, end: 780 });
   });
