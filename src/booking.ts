@@ -84,7 +84,7 @@ export function checkAvailability(
   if (dur > 120) {
     return {
       status: "unavailable",
-      reason: `Booking length is ${dur} minutes — the maximum is 120 minutes.`,
+      reason: `Invalid booking duration: ${dur} minutes requested. The maximum allowed duration is 120 minutes.`,
       detail: "Exactly 120 minutes (2 hours) is allowed.",
     };
   }
