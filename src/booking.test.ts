@@ -20,7 +20,6 @@ describe("BUG-A: Booking overlap tests", () => {
       { start: 660, end: 720 },
       { start: 600, end: 660 }
     );
-
     expect(result).toBe(false);
   });
 
@@ -29,7 +28,6 @@ describe("BUG-A: Booking overlap tests", () => {
       { start: 630, end: 690 },
       { start: 600, end: 660 }
     );
-
     expect(result).toBe(true);
   });
 
@@ -38,7 +36,6 @@ describe("BUG-A: Booking overlap tests", () => {
       { start: 720, end: 780 },
       { start: 600, end: 660 }
     );
-
     expect(result).toBe(false);
   });
 });
@@ -47,17 +44,15 @@ describe("BUG-B: Booking data must not change", () => {
   it("does not modify bookings for touching endpoints", () => {
     const before = structuredClone(EXISTING_BOOKINGS);
     const candidate = { start: 660, end: 720 };
-
     const clash = findBookingConflict(candidate, EXISTING_BOOKINGS);
 
     expect(clash).toBeUndefined();
     expect(EXISTING_BOOKINGS).toEqual(before);
   });
 
-  it("does not modify bookings for real overlaps", () => {
+  it("does not modify bookings for overlapping endpoints", () => {
     const before = structuredClone(EXISTING_BOOKINGS);
     const candidate = { start: 630, end: 690 };
-
     const clash = findBookingConflict(candidate, EXISTING_BOOKINGS);
 
     expect(clash).toEqual(EXISTING_BOOKINGS[0]);
