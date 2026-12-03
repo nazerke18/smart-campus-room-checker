@@ -103,7 +103,7 @@ describe("TC07 — Excessively long input", () => {
   it("rejects a 225-minute slot (09:15–13:00)", () => {
     const verdict = checkAvailability({ startMin: 555, endMin: 780 }, ctx());
     expect(verdict.status).toBe("unavailable");
-    expect(verdict.reason).toMatch(/maximum is 120/i);
+    expect(verdict.reason).toMatch(/maximum allowed duration is 120 minutes/i);
     expect(reasonCodeFromVerdict(verdict)).toBe("TOO_LONG");
   });
 });
